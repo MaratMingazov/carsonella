@@ -144,6 +144,7 @@ class Molecule private constructor(
         markChanged()
     }
 
+    // Проверяем каждый атом молекулы. Если он вышел за пределы среды, возвращаем обратно
     override fun checkBorders(env: IEnvironment) {
         val envCenter = env.getEnvCenter()
         val radiusX = env.getEnvRadius()
@@ -151,28 +152,27 @@ class Molecule private constructor(
         if (radiusX <= 0f || radiusY <= 0f) return   // границы ещё не заданы (канва не измерена)
         var corrected = false
         for (atom in atomsById.values) {
-            val k = atom.kinematics
-            val dx = k.position.x - envCenter.x
-            val dy = k.position.y - envCenter.y
-            val outside = env.outsideFactor(k.position)
+            val atomKinematics = atom.kinematics
+            val dx = atomKinematics.position.x - envCenter.x
+            val dy = atomKinematics.position.y - envCenter.y
+            val outside = env.outsideFactor(atomKinematics.position) // Вышел ли наш атом за границу среды
             if (outside <= 1f) continue // этот атом внутри
             val scale = sqrt(outside)
             var nx = dx / (radiusX * radiusX)    // нормаль к эллипсу; у окружности — тот же радиус-вектор
             var ny = dy / (radiusY * radiusY)
             val normalLength = sqrt(nx * nx + ny * ny)
             if (normalLength > 1e-6f) { nx /= normalLength; ny /= normalLength }
-            val dot = k.direction.x * nx + k.direction.y * ny
-            atom.kinematics = k.copy(
+            val dot = atomKinematics.direction.x * nx + atomKinematics.direction.y * ny
+            atom.kinematics = atomKinematics.copy(
                 position = Position(envCenter.x + dx / scale, envCenter.y + dy / scale),
-                direction = Vec2D(k.direction.x - 2 * dot * nx, k.direction.y - 2 * dot * ny),
+                direction = Vec2D(atomKinematics.direction.x - 2 * dot * nx, atomKinematics.direction.y - 2 * dot * ny),
             )
             corrected = true
         }
         if (corrected) markChanged()
     }
 
-    // Внешняя сила на ОДИН атом молекулы: так тянет межмолекулярная связь (HydrogenBond).
-    // Не через applyForce: тот раздаёт силу всему телу поровну, а водородная связь цепляет за конкретный атом.
+    // Мы можем придать силу конкретному атому молекулы - водородная связь использует это
     fun applyForceToAtom(atom: MoleculeAtom, force: Vec2D) {
         require(atomsById[atom.localId] === atom) { "Атом ${atom.localId} не из этой молекулы (${graph.formula})" }
         atom.applyForce(force)

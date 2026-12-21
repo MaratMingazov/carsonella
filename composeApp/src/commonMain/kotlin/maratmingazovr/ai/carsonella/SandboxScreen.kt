@@ -22,11 +22,12 @@ import maratmingazovr.ai.carsonella.world.World
 
 // Что лежит в палитре свободного мира. Порядок здесь — он же порядок слотов на экране.
 private val SANDBOX_PALETTE: Map<PaletteItem, Int> = mapOf(
-    PaletteItem.Atom(AtomElement.HYDROGEN) to 9999,
-    PaletteItem.Atom(AtomElement.CARBON_12) to 9999,
-    PaletteItem.Atom(AtomElement.NITROGEN_14) to 9999,
-    PaletteItem.Atom(AtomElement.OXYGEN_16) to 9999,
-    PaletteItem.Atom(AtomElement.SILICON_28) to 9999,
+    PaletteItem.Atom(AtomElement.PHOTON) to 99,
+    PaletteItem.Atom(AtomElement.HYDROGEN) to 99,
+    PaletteItem.Atom(AtomElement.CARBON_12) to 99,
+    PaletteItem.Atom(AtomElement.NITROGEN_14) to 99,
+    PaletteItem.Atom(AtomElement.OXYGEN_16) to 99,
+    PaletteItem.Atom(AtomElement.SILICON_28) to 99,
 )
 
 /**

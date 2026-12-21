@@ -29,8 +29,13 @@ fun IEnvironment.outsideFactor(point: Position): Float {
     val radiusY = getEnvRadiusY()
     if (radiusX <= 0f || radiusY <= 0f) return 0f
     val center = getEnvCenter()
-    val dx = point.x - center.x
+    val dx = point.x - center.x // тут мы получаем вектор, который указывает на нашу точку из центра координат
     val dy = point.y - center.y
+    // дальше мы берем каноническое уравнение эллипса x²/a² + y²/b² = 1
+    // a, b — полуоси (у нас radiusX, radiusY)
+    // x, y — координаты относительно центра (у нас dx, dy)
+    // Поэтому мы можем подставить dx/dy в эту формулу и проверить что получилось
+    // если равно 1 - значит наши точки находятся на границе эллипса, если больше, значит за пределами
     return (dx / radiusX) * (dx / radiusX) + (dy / radiusY) * (dy / radiusY)
 }
 

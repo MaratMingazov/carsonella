@@ -71,14 +71,10 @@ class HydrogenBond(
     }
 
     override fun step() {
-        // Связь живёт, пока живы оба конца. Молекулы при реакциях не мутируют, а ЗАМЕНЯЮТСЯ
-        // (рост убивает старую и рождает новую), поэтому любая химия рядом рвёт связь — так и надо.
-        if (!molecule1.alive || !molecule2.alive) { destroy(); return }
+        if (!molecule1.alive || !molecule2.alive) { destroy(); return } // Связь живёт, пока живы оба конца.
         if (energy >= HYDROGEN_BOND_ENERGY_EV) { destroy(); return }
-        // Сетка безопасности от дубля: обе молекулы могут инициировать связь в один тик. Умирает тот, у
-        // кого id больше, — иначе оба убьют друг друга.
-        if (hasOlderTwin()) { destroy(); return }
-        applySpringForce()
+        if (hasOlderTwin()) { destroy(); return } // Сетка безопасности от дубля: обе молекулы могут инициировать связь в один тик. Умирает тот, у кого id больше, — иначе оба убьют друг друга.
+        applyForce()
     }
 
     override fun destroy() {
@@ -101,12 +97,12 @@ class HydrogenBond(
 
     // Пружина по образцу Molecule.applyInternalForces, только мягче: демпфер по относительной скорости
     // пары, иначе связь звенела бы вечно (reduceVelocity гасит абсолютную скорость, а не колебание).
-    private fun applySpringForce() {
+    private fun applyForce() {
         val a = atom1
         val b = atom2
         val dx = b.kinematics.position.x - a.kinematics.position.x
         val dy = b.kinematics.position.y - a.kinematics.position.y
-        val distance = sqrt(dx * dx + dy * dy)
+        val distance = sqrt(dx * dx + dy * dy) // расстояние между атомами
         if (distance < 1e-3f) return // атомы совпали — направление не определено
 
         val ux = dx / distance
@@ -131,20 +127,9 @@ class HydrogenBond(
     }
 }
 
-/**
- * Энергия водородной связи (эВ). Связь в димере воды ~21 кДж/моль ÷ 96.485 → 0.22 эВ, то есть в двадцать
- * раз слабее ковалентной O–H (4.80 эВ в [maratmingazovr.ai.carsonella.chemistry.graph.BondEnergy]).
- * Отсюда и главный образовательный факт: ИК-фотон рвёт водородную связь, но ковалентную не берёт.
- */
-const val HYDROGEN_BOND_ENERGY_EV = 0.22f
-
-// Длина покоя как доля от суммы радиусов. В реальности H···O (190 pm) вдвое длиннее ковалентной O–H
-// (96 pm); здесь пока 1.5 — при таких радиусах это ~112 px против ~100 px у ковалентной, то есть связь
-// заметно короче настоящей. Оставлено намеренно: гейты запроса реакции пока рассчитаны на близкие пары.
-private const val HYDROGEN_BOND_LENGTH_FACTOR = 1.5f
-
-// Жёсткость: ковалентная пружина — 0.05 на ~4.8 эВ, значит на 0.22 эВ приходится ~1/24 от неё.
-private const val HYDROGEN_BOND_STIFFNESS = 0.002f
+const val HYDROGEN_BOND_ENERGY_EV = 0.22f // Сколько энергии нужно на разрыв водородной связи
+private const val HYDROGEN_BOND_LENGTH_FACTOR = 1.5f // Длина покоя водородной связи
+private const val HYDROGEN_BOND_STIFFNESS = 0.01f // Жёсткость связи-пружины. Насколько быстро расходятся атомы
 private const val HYDROGEN_BOND_DAMPING = 0.2f // как PAIR_DAMPING у молекулы: держать < 1, иначе демпфер сам раскачивает пару
 
 /** Длина покоя связи между этой парой атомов. Наружу — по ней же правило решает, достаточно ли они сблизились. */
