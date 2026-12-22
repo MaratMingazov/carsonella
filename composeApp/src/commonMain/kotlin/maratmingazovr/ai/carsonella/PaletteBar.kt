@@ -82,20 +82,23 @@ fun PaletteBar(palette: List<PaletteSlot>, modifier: Modifier = Modifier) {
             }
             // Остатки — ПОД плашкой, а не внутри: внутри они растягивали её по высоте. Тот же шаг и
             // те же ширины, что у кружков, поэтому каждое число стоит ровно под своим.
-            Spacer(Modifier.height(5.dp))
-            Row(
-                Modifier.padding(horizontal = PLATE_PADDING),
-                horizontalArrangement = Arrangement.spacedBy(SLOT_GAP),
-            ) {
-                palette.forEach { slot ->
-                    Text(
-                        if (slot.count == UNLIMITED) "∞" else "×${slot.count}",
-                        fontFamily = menuFontFamily(), fontWeight = FontWeight.Light, fontSize = 12.sp,
-                        color = Color(0xFF7A7A7A), textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .width(slotWidth(slot.item))
-                            .alpha(if (slot.count > 0) 1f else 0.4f),
-                    )
+            // У бесконечного слота считать нечего: подписи нет, а если таковы все — нет и строки.
+            if (palette.any { it.count != UNLIMITED }) {
+                Spacer(Modifier.height(5.dp))
+                Row(
+                    Modifier.padding(horizontal = PLATE_PADDING),
+                    horizontalArrangement = Arrangement.spacedBy(SLOT_GAP),
+                ) {
+                    palette.forEach { slot ->
+                        Text(
+                            if (slot.count == UNLIMITED) "" else "×${slot.count}",
+                            fontFamily = menuFontFamily(), fontWeight = FontWeight.Light, fontSize = 12.sp,
+                            color = Color(0xFF7A7A7A), textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .width(slotWidth(slot.item))
+                                .alpha(if (slot.count > 0) 1f else 0.4f),
+                        )
+                    }
                 }
             }
         }

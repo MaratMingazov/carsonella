@@ -18,16 +18,16 @@ import androidx.compose.ui.input.key.type
 import maratmingazovr.ai.carsonella.chemistry.registry.AtomElement
 import maratmingazovr.ai.carsonella.chemistry.registry.MoleculeElement
 import maratmingazovr.ai.carsonella.world.PaletteItem
+import maratmingazovr.ai.carsonella.world.UNLIMITED
 import maratmingazovr.ai.carsonella.world.World
 
 // Что лежит в палитре свободного мира. Порядок здесь — он же порядок слотов на экране.
+// Запас бесконечный, поэтому и остаток под слотами не пишется (см. PaletteBar).
 private val SANDBOX_PALETTE: Map<PaletteItem, Int> = mapOf(
-    PaletteItem.Atom(AtomElement.PHOTON) to 99,
-    PaletteItem.Atom(AtomElement.HYDROGEN) to 99,
-    PaletteItem.Atom(AtomElement.CARBON_12) to 99,
-    PaletteItem.Atom(AtomElement.NITROGEN_14) to 99,
-    PaletteItem.Atom(AtomElement.OXYGEN_16) to 99,
-    PaletteItem.Atom(AtomElement.SILICON_28) to 99,
+    PaletteItem.Atom(AtomElement.HYDROGEN) to UNLIMITED,
+    PaletteItem.Atom(AtomElement.CARBON_12) to UNLIMITED,
+    PaletteItem.Atom(AtomElement.NITROGEN_14) to UNLIMITED,
+    PaletteItem.Atom(AtomElement.OXYGEN_16) to UNLIMITED,
 )
 
 /**

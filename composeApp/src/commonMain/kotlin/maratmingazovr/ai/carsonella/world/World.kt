@@ -353,7 +353,8 @@ class World(
     private fun returnToPalette(items: List<PaletteItem>) {
         items.forEach { item ->
             val slot = palette.indexOfFirst { it.item == item }
-            if (slot >= 0) palette[slot] = palette[slot].copy(count = palette[slot].count + 1)
+            // Бесконечный слот не трогаем: UNLIMITED + 1 переполнил бы Int и слот погас бы.
+            if (slot >= 0 && palette[slot].count != UNLIMITED) palette[slot] = palette[slot].copy(count = palette[slot].count + 1)
         }
     }
 
