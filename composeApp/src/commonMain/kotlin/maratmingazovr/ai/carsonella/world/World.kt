@@ -97,7 +97,7 @@ class World(
     val entityGenerator = EntityGenerator(_idGen, entities, _pendingRequests, log = { logs += "${currentTime()}: $it" }, random)
 
     // Отложенная загрузка: load() кладёт сюда слепок, а применяется он внутри тика —
-    // чтобы «тик оставался единственным писателем мира» (см. README, технические TODO).
+    // чтобы «тик оставался единственным писателем мира».
     private var _pendingSnapshot: WorldSnapshotDto? = null
     private var _pendingClear = false   // очистка холста между уровнями — по тому же правилу
     private var _pendingArea: EnvArea? = null   // новые границы мира от канвы — тоже через тик
