@@ -31,7 +31,9 @@ fun App() {
         CompositionLocalProvider(LocalLang provides player.settings.lang) {
             when (val current = screen) {
                 Screen.Menu -> MenuScreen(
-                    onStart = { screen = Screen.Game() },
+                    // Временно «Играть» ведёт в лабораторию; кампания — Screen.Game().
+                    // onStart = { screen = Screen.Game() },
+                    onStart = { screen = Screen.Sandbox },
                     onSandbox = { screen = Screen.Sandbox },
                     onMap = { screen = Screen.Map },
                     onMolecules = { screen = Screen.MoleculeMap },

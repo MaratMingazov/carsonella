@@ -86,10 +86,11 @@ fun MenuScreen(
 ) {
     val entries = listOf(
         MenuEntry(text(UiString.MENU_PLAY), onStart),
-        MenuEntry(text(UiString.MENU_SANDBOX), onSandbox),
-        MenuEntry(text(UiString.MENU_MAP), onMap),
-        MenuEntry(text(UiString.MENU_MOLECULES), onMolecules),
-        MenuEntry(text(UiString.MENU_LANGUAGE), onLanguage),
+        // Временно скрыты, код экранов на месте: чтобы вернуть пункт, достаточно раскомментировать.
+        // MenuEntry(text(UiString.MENU_SANDBOX), onSandbox),
+        // MenuEntry(text(UiString.MENU_MAP), onMap),
+        // MenuEntry(text(UiString.MENU_MOLECULES), onMolecules),
+        // MenuEntry(text(UiString.MENU_LANGUAGE), onLanguage),
         MenuEntry(text(UiString.MENU_ABOUT), onAbout),
     )
     MenuLayout(title = "Carsonella", entries = entries)
