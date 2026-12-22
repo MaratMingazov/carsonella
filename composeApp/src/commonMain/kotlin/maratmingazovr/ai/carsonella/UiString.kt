@@ -39,8 +39,22 @@ enum class UiString(val en: String, val ru: String) {
     INFO_BONDS("bonds, eV", "связи, эВ"),
     INFO_ELECTRONEGATIVITY("electronegativity", "электроотрицательность"),
 
-    ABOUT_TITLE("about", "об игре"),
-    ABOUT_TEXT("soon...", "скоро..."),
+    // Неразрывные пробелы — чтобы «one atom at a time» не рвалось посередине строки.
+    ABOUT_TEXT(
+        "Hi! I'm Marat. Thanks for stopping by.\n\n" +
+            "Everything around us is made of a few simple things. Particles become atoms, atoms become molecules, " +
+            "and somehow molecules become life. I find that amazing, so I'm making this game to explore " +
+            "how it happens, one\u00A0atom\u00A0at\u00A0a\u00A0time.\n\n" +
+            "I do it to learn, and to share what I learn. The game is free, with no ads and nothing\u00A0to\u00A0buy.\n\n" +
+            "If you enjoy it, you can support me with a star on GitHub. It\u00A0would make me really\u00A0happy!",
+        "Привет! Я Марат. Спасибо, что заглянули.\n\n" +
+            "Всё вокруг нас сделано из нескольких простых вещей. Частицы становятся атомами, атомы молекулами, " +
+            "а молекулы каким-то образом становятся жизнью. Меня это восхищает, поэтому я делаю эту игру: " +
+            "хочу разобраться, как это происходит, атом\u00A0за\u00A0атомом.\n\n" +
+            "Я делаю её, чтобы учиться и делиться тем, что узнал. Игра бесплатная, без рекламы и\u00A0покупок.\n\n" +
+            "Если вам понравится, вы можете поддержать меня звёздочкой на GitHub. Мне будет очень\u00A0приятно!",
+    ),
+    ABOUT_STAR("star on github", "звёздочка на github"),
     LANGUAGE_TITLE("language", "язык"),
     ;
 

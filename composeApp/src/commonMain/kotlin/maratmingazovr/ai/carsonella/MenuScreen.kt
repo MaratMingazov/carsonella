@@ -13,12 +13,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -88,7 +90,7 @@ internal fun menuTitleStyle(): TextStyle {
 // Рукописный шрифт титула и кнопок — Futura Handwritten (licenses/FuturaHandwritten.txt). Кириллицы в
 // нём нет, поэтому русские подписи остаются на Jost.
 @Composable
-private fun handwrittenFamily(text: String): FontFamily =
+internal fun handwrittenFamily(text: String): FontFamily =
     if (text.any { it in '\u0400'..'\u04FF' }) menuFontFamily() else FontFamily(Font(Res.font.futura_handwritten))
 
 /** Пункт меню: подпись + действие. Выключенный виден, но серый и не выбирается ни мышью, ни стрелками. */
@@ -164,6 +166,7 @@ fun MenuLayout(
     modifier: Modifier = Modifier,
     centered: Boolean = false,
     horizontal: Boolean = false,   // пункты в ряд, а не столбиком
+    scrollable: Boolean = false,   // для длинного текста: на низком экране кнопки не должны пропасть за краем
     background: @Composable () -> Unit = {},
     header: (@Composable () -> Unit)? = null,   // свой титул вместо строки [title]
     content: @Composable () -> Unit = {},
@@ -204,7 +207,9 @@ fun MenuLayout(
     ) {
         background()
         Column(
-            Modifier.fillMaxSize().padding(top = if (centered) 0.dp else 100.dp),
+            Modifier.fillMaxSize()
+                .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                .padding(top = if (centered) 0.dp else 100.dp),
             verticalArrangement = if (centered) Arrangement.Center else Arrangement.Top,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -223,8 +228,11 @@ fun MenuLayout(
                     )
                 }
             }
-            // Шаг между кнопками оставляет место под лучики.
-            if (horizontal) Row(horizontalArrangement = Arrangement.spacedBy(48.dp)) { items() }
+            // Шаг между кнопками оставляет место под лучики. На узком экране ряд переносится.
+            if (horizontal) FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(48.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(36.dp),
+            ) { items() }
             else Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(36.dp),
