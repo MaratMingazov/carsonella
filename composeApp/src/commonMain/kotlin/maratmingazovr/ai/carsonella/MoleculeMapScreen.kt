@@ -396,7 +396,7 @@ private fun ringLayout(nodes: List<MapNode>): MapLayout {
 
     val radiusOf = HashMap<Int, Dp>()
     var radius = 0.dp
-    nodes.groupBy { it.ring }.toSortedMap().forEach { (ring, ringNodes) ->
+    nodes.groupBy { it.ring }.entries.sortedBy { it.key }.forEach { (ring, ringNodes) ->
         val needed = ringRadius(ringNodes.map { angles.getValue(it) })
         radius = if (radiusOf.isEmpty()) needed else maxOf(radius + RING_STEP, needed)
         radiusOf[ring] = radius
