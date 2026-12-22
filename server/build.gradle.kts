@@ -7,7 +7,7 @@ plugins {
 group = "maratmingazovr.ai.kotlinmultiplatformdemo"
 version = "1.0.0"
 application {
-    mainClass.set("maratmingazovr.ai.kotlinmultiplatformdemo.ApplicationKt")
+    mainClass.set("maratmingazovr.ai.carsonella.ApplicationKt")
 
     val isDevelopment: Boolean = project.ext.has("development")
     applicationDefaultJvmArgs = listOf("-Dio.ktor.development=$isDevelopment")
