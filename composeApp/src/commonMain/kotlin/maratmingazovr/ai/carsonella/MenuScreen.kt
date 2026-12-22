@@ -11,7 +11,9 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -42,15 +44,18 @@ import androidx.compose.ui.input.key.KeyEventType.Companion.KeyDown
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import carsonella.composeapp.generated.resources.Res
+import carsonella.composeapp.generated.resources.futura_handwritten
 import carsonella.composeapp.generated.resources.jost
 import kotlin.math.PI
 import kotlin.math.cos
@@ -61,6 +66,7 @@ import org.jetbrains.compose.resources.Font
 
 private val TITLE_GRAY = Color(0xFFC8C8C8)
 private val FRAME_BLACK = Color(0xFF333333)
+private val SUBTITLE_GRAY = Color(0xFF8A8A8A)
 private val DISABLED_GRAY = Color(0xFFBDBDBD)
 
 private const val NOTHING_SELECTED = -1
@@ -79,11 +85,11 @@ internal fun menuTitleStyle(): TextStyle {
     return remember(family) { TextStyle(fontFamily = family, fontSize = 72.sp, fontWeight = FontWeight.Light, letterSpacing = 0.15.em, color = TITLE_GRAY) }
 }
 
+// Рукописный шрифт титула и кнопок — Futura Handwritten (licenses/FuturaHandwritten.txt). Кириллицы в
+// нём нет, поэтому русские подписи остаются на Jost.
 @Composable
-internal fun menuItemStyle(): TextStyle {
-    val family = menuFontFamily()
-    return remember(family) { TextStyle(fontFamily = family, fontSize = 32.sp, fontWeight = FontWeight.Light, letterSpacing = 0.05.em) }
-}
+private fun handwrittenFamily(text: String): FontFamily =
+    if (text.any { it in '\u0400'..'\u04FF' }) menuFontFamily() else FontFamily(Font(Res.font.futura_handwritten))
 
 /** Пункт меню: подпись + действие. Выключенный виден, но серый и не выбирается ни мышью, ни стрелками. */
 data class MenuEntry(
@@ -110,12 +116,44 @@ fun MenuScreen(
         // MenuEntry(text(UiString.MENU_LANGUAGE), onLanguage),
         MenuEntry(text(UiString.MENU_ABOUT), onAbout),
     )
-    MenuLayout(title = "Carsonella", entries = entries)
+    val pointer = remember { MenuPointer() }
+    MenuLayout(
+        title = "",
+        header = { GameTitle() },
+        entries = entries,
+        modifier = Modifier.trackMenuPointer(pointer),
+        horizontal = true,
+        centered = true,   // атомы стоят вокруг центра окна — титул и кнопки должны быть там же
+        background = { MenuAtomsBackground(pointer) },
+    )
+}
+
+/** Титул игры в три строки, крупная — средняя. Размер от окна: на низком титул с кнопками должен влезть внутрь атомов. */
+@Composable
+private fun GameTitle() {
+    BoxWithConstraints(contentAlignment = Alignment.TopCenter) {
+        val big = minOf(maxWidth * 0.1f, maxHeight * 0.115f).coerceIn(40.dp, 96.dp)
+        val small = big * 0.75f
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            GameTitleLine("THE", small)
+            GameTitleLine("EVOLUTION", big)
+            GameTitleLine("OF COMPLEXITY", small)
+            Spacer(Modifier.height(big * 0.25f))
+            val subtitle = text(UiString.MENU_SUBTITLE)
+            Text(subtitle, fontFamily = handwrittenFamily(subtitle), fontSize = 18.sp, color = SUBTITLE_GRAY, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+private fun GameTitleLine(text: String, size: Dp) {
+    val fontSize = with(LocalDensity.current) { size.toSp() }
+    Text(text, fontFamily = handwrittenFamily(text), fontSize = fontSize, lineHeight = fontSize * 0.95f, color = FRAME_BLACK, maxLines = 1, softWrap = false)
 }
 
 /**
  * Общая раскладка «титул + вертикальный список пунктов» — её же переиспользуют экраны-заглушки.
- * Выделение ведут и клавиши (↑/↓/Enter), и мышь (наведение выделяет, уход снимает, клик активирует).
+ * Выделение ведут и клавиши (стрелки/Enter), и мышь (наведение выделяет, уход снимает, клик активирует).
  * Пока игрок ничего не тронул, не выделено ничего.
  */
 @Composable
@@ -123,6 +161,11 @@ fun MenuLayout(
     title: String,
     entries: List<MenuEntry>,
     onBack: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    centered: Boolean = false,
+    horizontal: Boolean = false,   // пункты в ряд, а не столбиком
+    background: @Composable () -> Unit = {},
+    header: (@Composable () -> Unit)? = null,   // свой титул вместо строки [title]
     content: @Composable () -> Unit = {},
 ) {
     var selected by remember(entries.map { it.enabled }) { mutableStateOf(NOTHING_SELECTED) }
@@ -140,7 +183,7 @@ fun MenuLayout(
     }
 
     Box(
-        Modifier
+        modifier
             .fillMaxSize()
             .background(Color.White)
             .focusRequester(focusRequester)
@@ -148,8 +191,8 @@ fun MenuLayout(
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyDown) return@onPreviewKeyEvent false
                 when (e.key) {
-                    Key.DirectionUp -> { move(-1); true }
-                    Key.DirectionDown -> { move(+1); true }
+                    Key.DirectionUp, Key.DirectionLeft -> { move(-1); true }
+                    Key.DirectionDown, Key.DirectionRight -> { move(+1); true }
                     Key.Enter, Key.NumPadEnter, Key.Spacebar -> {
                         entries.getOrNull(selected)?.takeIf { it.enabled }?.onClick?.invoke(); true
                     }
@@ -159,17 +202,16 @@ fun MenuLayout(
             },
         contentAlignment = Alignment.TopCenter,
     ) {
+        background()
         Column(
-            Modifier.fillMaxSize().padding(top = 100.dp),
+            Modifier.fillMaxSize().padding(top = if (centered) 0.dp else 100.dp),
+            verticalArrangement = if (centered) Arrangement.Center else Arrangement.Top,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(title.uppercase(), style = menuTitleStyle(), textAlign = TextAlign.Center)
-            Spacer(Modifier.height(60.dp))
+            if (header != null) header() else Text(title.uppercase(), style = menuTitleStyle(), textAlign = TextAlign.Center)
+            Spacer(Modifier.height(if (header != null) 44.dp else 60.dp))
             content()
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(40.dp),
-            ) {
+            val items = @Composable {
                 entries.forEachIndexed { index, entry ->
                     MenuItem(
                         entry = entry,
@@ -181,6 +223,12 @@ fun MenuLayout(
                     )
                 }
             }
+            // Шаг между кнопками оставляет место под лучики.
+            if (horizontal) Row(horizontalArrangement = Arrangement.spacedBy(48.dp)) { items() }
+            else Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(36.dp),
+            ) { items() }
         }
     }
 }
@@ -203,7 +251,7 @@ private fun MenuItem(entry: MenuEntry, selected: Boolean, onHover: (Boolean) -> 
 
     Text(
         text = entry.label,
-        style = menuItemStyle().copy(color = if (entry.enabled) Color.Black else DISABLED_GRAY),
+        style = TextStyle(fontFamily = handwrittenFamily(entry.label), fontSize = 22.sp, color = if (entry.enabled) Color.Black else DISABLED_GRAY),
         textAlign = TextAlign.Center,
         modifier = Modifier
             .hoverable(interaction, enabled = entry.enabled)
@@ -211,8 +259,8 @@ private fun MenuItem(entry: MenuEntry, selected: Boolean, onHover: (Boolean) -> 
             // Масштаб — после hoverable/clickable: область наведения не должна меняться вместе с кнопкой.
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .handDrawnFrame(seed = entry.label.hashCode(), color = color, rays = { rays })
-            .widthIn(min = 220.dp)
-            .padding(horizontal = 28.dp, vertical = 8.dp),
+            .widthIn(min = 150.dp)
+            .padding(horizontal = 24.dp, vertical = 8.dp),
     )
 }
 

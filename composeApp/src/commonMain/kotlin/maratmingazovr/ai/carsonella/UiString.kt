@@ -14,6 +14,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
  * им нужен код на каждый язык, а не колонка в конструкторе.
  */
 enum class UiString(val en: String, val ru: String) {
+    MENU_SUBTITLE("build the world, atom by atom", "построй мир, атом за атомом"),
     MENU_PLAY("play", "играть"),
     MENU_SANDBOX("lab", "лаба"),
     MENU_MAP("map", "карта"),
