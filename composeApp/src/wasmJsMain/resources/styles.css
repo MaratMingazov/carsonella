@@ -1,7 +1,100 @@
+@font-face {
+    font-family: 'Futura Handwritten';
+    src: url('composeResources/carsonella.composeapp.generated.resources/font/futura_handwritten.ttf') format('truetype');
+    font-display: block;
+}
+
 html, body {
     width: 100%;
     height: 100%;
     margin: 0;
     padding: 0;
     overflow: hidden;
+    background: #fff;
+}
+
+#game {
+    width: 100%;
+    height: 100%;
+}
+
+/* Размер титула — та же формула, что в GameTitle (MenuScreen.kt). */
+#splash {
+    --big: clamp(40px, min(10vw, 11.5vh), 96px);
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    color: #333;
+    font-family: 'Futura Handwritten', sans-serif;
+    transition: opacity 0.4s ease-out;
+}
+
+#splash.done {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#splash .title {
+    font-size: var(--big);
+    line-height: 1.32;
+    text-align: center;
+    white-space: nowrap;
+}
+
+#splash .small {
+    font-size: 0.75em;
+}
+
+#splash .loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* Высота подписи и кнопок в меню: с ней титул заставки совпадает с титулом игры. */
+    height: calc(var(--big) * 0.25 + 115px);
+    font-size: 18px;
+    color: #8a8a8a;
+}
+
+#splash svg {
+    width: 90px;
+    height: 90px;
+}
+
+#splash .orbit {
+    fill: none;
+    stroke: #ccc;
+    stroke-width: 1.5;
+}
+
+#splash .nucleus {
+    fill: #fff;
+    stroke: #333;
+    stroke-width: 2.5;
+}
+
+#splash .electron circle {
+    fill: #afd3f2;
+    stroke: #333;
+    stroke-width: 2;
+}
+
+#splash text {
+    font-size: 17px;
+    fill: #333;
+    text-anchor: middle;
+}
+
+/* transform крутит браузер отдельно от скрипта — электрон не должен замирать, пока wasm запускается. */
+#splash .electron {
+    transform-origin: 0 0;
+    will-change: transform;
+    animation: orbit 1.4s linear infinite;
+}
+
+@keyframes orbit {
+    to { transform: rotate(360deg); }
 }

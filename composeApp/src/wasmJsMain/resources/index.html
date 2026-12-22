@@ -1,12 +1,33 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Carsonella</title>
+    <link rel="preload" as="font" type="font/ttf" crossorigin
+          href="composeResources/carsonella.composeapp.generated.resources/font/futura_handwritten.ttf">
     <link type="text/css" rel="stylesheet" href="styles.css">
-    <script type="application/javascript" src="composeApp.js"></script>
+    <script type="application/javascript" src="composeApp.js" defer></script>
 </head>
 <body>
+<div id="game"></div>
+
+<!-- Заставка на время загрузки wasm. Титул стоит там же, где в меню игры; убирает её main.kt. -->
+<div id="splash">
+    <div class="title">
+        <div class="small">THE</div>
+        <div>EVOLUTION</div>
+        <div class="small">OF COMPLEXITY</div>
+    </div>
+    <div class="loading">
+        <svg viewBox="-50 -50 100 100" aria-hidden="true">
+            <circle class="orbit" r="38"/>
+            <circle class="nucleus" r="15"/>
+            <text y="6">H</text>
+            <g class="electron"><circle cx="38" r="6"/></g>
+        </svg>
+        <span>loading...</span>
+    </div>
+</div>
 </body>
 </html>
