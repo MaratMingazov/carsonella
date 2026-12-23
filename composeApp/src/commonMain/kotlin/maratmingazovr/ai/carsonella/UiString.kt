@@ -46,15 +46,16 @@ enum class UiString(val en: String, val ru: String) {
             "and somehow molecules become life. I find that amazing, so I'm making this game to explore " +
             "how it happens, one\u00A0atom\u00A0at\u00A0a\u00A0time.\n\n" +
             "I do it to learn, and to share what I learn. The game is free, with no ads and nothing\u00A0to\u00A0buy.\n\n" +
-            "If you enjoy it, you can support me with a star on GitHub. It\u00A0would make me really\u00A0happy!",
+            "If you enjoy it, you can support me with a star on GitHub or buy me a\u00A0coffee. It\u00A0would make me really\u00A0happy!",
         "Привет! Я Марат. Спасибо, что заглянули.\n\n" +
             "Всё вокруг нас сделано из нескольких простых вещей. Частицы становятся атомами, атомы молекулами, " +
             "а молекулы каким-то образом становятся жизнью. Меня это восхищает, поэтому я делаю эту игру: " +
             "хочу разобраться, как это происходит, атом\u00A0за\u00A0атомом.\n\n" +
             "Я делаю её, чтобы учиться и делиться тем, что узнал. Игра бесплатная, без рекламы и\u00A0покупок.\n\n" +
-            "Если вам понравится, вы можете поддержать меня звёздочкой на GitHub. Мне будет очень\u00A0приятно!",
+            "Если вам понравится, вы можете поддержать меня звёздочкой на GitHub или угостить кофе. Мне будет очень\u00A0приятно!",
     ),
     ABOUT_STAR("star on github", "звёздочка на github"),
+    ABOUT_COFFEE("buy me a coffee", "угостить кофе"),
     LANGUAGE_TITLE("language", "язык"),
     ;
 

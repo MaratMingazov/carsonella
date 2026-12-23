@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private const val GITHUB_URL = "https://github.com/MaratMingazov/carsonella"
+private const val KOFI_URL = "https://ko-fi.com/maratmingazov"
 
 /** «Об игре»: заголовка нет — игрок только что сам нажал эту кнопку, поэтому сразу текст. */
 @Composable
@@ -22,7 +23,8 @@ fun AboutScreen(onBack: () -> Unit) {
         title = "",
         header = { AboutText() },
         entries = listOf(
-            MenuEntry(text(UiString.ABOUT_STAR), onClick = { uriHandler.openUri(GITHUB_URL) }),
+            MenuEntry(text(UiString.ABOUT_STAR), onClick = { uriHandler.openUri(GITHUB_URL) }, icon = MenuIcon.STAR),
+            MenuEntry(text(UiString.ABOUT_COFFEE), onClick = { uriHandler.openUri(KOFI_URL) }, icon = MenuIcon.COFFEE),
             MenuEntry(text(UiString.MENU_BACK), onBack),
         ),
         onBack = onBack,

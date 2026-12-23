@@ -16,4 +16,5 @@ let them bond, and see which molecules you can build.
 The project is free and non-commercial, with no ads and nothing to buy. I make it to learn, and to
 share what I learn.
 
-If you enjoy it, you can support me with a ⭐ on this repository. It would make me really happy!
+If you enjoy it, you can support me with a ⭐ on this repository
+or [buy me a coffee ☕](https://ko-fi.com/maratmingazov). It would make me really happy!

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -98,6 +99,7 @@ data class MenuEntry(
     val label: String,
     val onClick: () -> Unit,
     val enabled: Boolean = true,
+    val icon: MenuIcon? = null,
 )
 
 @Composable
@@ -257,10 +259,7 @@ private fun MenuItem(entry: MenuEntry, selected: Boolean, onHover: (Boolean) -> 
     val rays by animateFloatAsState(if (active) 1f else 0f, tween(160))
     val color = if (entry.enabled) FRAME_BLACK else DISABLED_GRAY
 
-    Text(
-        text = entry.label,
-        style = TextStyle(fontFamily = handwrittenFamily(entry.label), fontSize = 22.sp, color = if (entry.enabled) Color.Black else DISABLED_GRAY),
-        textAlign = TextAlign.Center,
+    Row(
         modifier = Modifier
             .hoverable(interaction, enabled = entry.enabled)
             .clickable(enabled = entry.enabled, interactionSource = interaction, indication = null) { entry.onClick() }
@@ -269,7 +268,16 @@ private fun MenuItem(entry: MenuEntry, selected: Boolean, onHover: (Boolean) -> 
             .handDrawnFrame(seed = entry.label.hashCode(), color = color, rays = { rays })
             .widthIn(min = 150.dp)
             .padding(horizontal = 24.dp, vertical = 8.dp),
-    )
+        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        entry.icon?.let { MenuIconImage(it, color, active = { rays }) }
+        Text(
+            text = entry.label,
+            style = TextStyle(fontFamily = handwrittenFamily(entry.label), fontSize = 22.sp, color = if (entry.enabled) Color.Black else DISABLED_GRAY),
+            textAlign = TextAlign.Center,
+        )
+    }
 }
 
 // Неровности случайны, но от [seed]: у каждой кнопки свой рисунок, и между кадрами он не дрожит.
