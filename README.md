@@ -20,3 +20,5 @@ share what I learn.
 
 If you enjoy it, you can support me with a ⭐ on this repository
 or [buy me a coffee ☕](https://ko-fi.com/maratmingazov). It would make me really happy!
+
+*Inspired by [The Evolution of Trust](https://ncase.me/trust/) by Nicky Case.*
