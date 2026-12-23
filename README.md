@@ -6,6 +6,8 @@
 
 ### [▶ Play in your browser](https://maratmingazov.github.io/carsonella/)
 
+![Building a water molecule: hydrogen atoms are dragged onto oxygen, and a card about water opens](docs/demo.gif)
+
 Everything around us is made of a few simple things. Particles become atoms, atoms become molecules,
 and somehow molecules become life. I find that amazing, so I'm making this game to explore how it
 happens, one atom at a time.
