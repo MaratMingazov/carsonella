@@ -1,0 +1,7 @@
+<!-- Атом углерода с электроном на орбите: цвета из ElementColors, мотив — с заставки в index.html.
+     Белая заливка внутри орбиты нужна тёмным вкладкам: без неё ядро сливается с фоном. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+    <circle cx="15" cy="17" r="13" fill="#fff" stroke="#9a9a9a" stroke-width="2"/>
+    <circle cx="15" cy="17" r="7.5" fill="#595959"/>
+    <circle cx="24.2" cy="7.8" r="4.8" fill="#afd3f2" stroke="#333" stroke-width="1.5"/>
+</svg>
