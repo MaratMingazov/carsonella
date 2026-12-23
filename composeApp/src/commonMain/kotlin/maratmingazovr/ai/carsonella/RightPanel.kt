@@ -9,7 +9,9 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -29,9 +31,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType.Companion.KeyDown
@@ -47,17 +50,22 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import maratmingazovr.ai.carsonella.chemistry.Atom
+import maratmingazovr.ai.carsonella.chemistry.KnownMoleculeDetails
 import maratmingazovr.ai.carsonella.chemistry.registry.AtomElement
 import maratmingazovr.ai.carsonella.chemistry.Entity
 import maratmingazovr.ai.carsonella.chemistry.MoleculeBond
 import maratmingazovr.ai.carsonella.chemistry.Molecule
 import maratmingazovr.ai.carsonella.chemistry.SubAtom
 import maratmingazovr.ai.carsonella.chemistry.chemical_reaction.ReactionSelection
+import maratmingazovr.ai.carsonella.world.PaletteItem
 import maratmingazovr.ai.carsonella.world.World
 import maratmingazovr.ai.carsonella.world.renderers.BARE_PROTON_FILL
 import maratmingazovr.ai.carsonella.world.renderers.BARE_PROTON_SYMBOL
@@ -157,7 +165,7 @@ fun RightPanel(
                     entities = entities,
                     onSetEnergy = onSetEnergy,
                     onMoleculeAction = onMoleculeAction,
-                    modifier = Modifier.align(Alignment.TopStart).padding(12.dp).widthIn(max = 220.dp),
+                    modifier = Modifier.align(Alignment.TopStart).padding(12.dp).widthIn(max = 260.dp),
                 )
             }
             // Консоль убрана из MVP: в белом минимализме она шумит. Долг — вернуть сигнал «реакция
@@ -330,16 +338,7 @@ private fun SceneCanvas(
         }
         */
 
-        // граница корневого environment — эллипс по размеру канвы (на белом фоне светло-серый)
-        val envCenter = world.environment.getEnvCenter().toOffset()
-        val envRadiusX = world.environment.getEnvRadius()
-        val envRadiusY = world.environment.getEnvRadiusY()
-        drawOval(
-            color = Color.Black.copy(alpha = 0.12f),
-            topLeft = Offset(envCenter.x - envRadiusX, envCenter.y - envRadiusY),
-            size = Size(envRadiusX * 2f, envRadiusY * 2f),
-            style = Stroke(width = 1f)
-        )
+        // Границу мира (эллипс environment) намеренно не рисуем: она действует, но игроку не видна.
 
 //        // размеры мира
 //        world.environment.setWorldWidth(size.width)
@@ -596,6 +595,7 @@ private fun SelectedEntityPanel(
         modifier.fillMaxWidth()
             .background(Color.White, RoundedCornerShape(14.dp))
             .border(1.dp, Color(0xFFE0E0E0), RoundedCornerShape(14.dp))
+            .verticalScroll(rememberScrollState())   // в низком окне длинное описание не влезает
             .padding(14.dp)
     ) {
         val atoms = liveAtoms(selectedEntity as? Molecule, selectedAtoms) // выбранные игроком атомы молекулы
@@ -603,7 +603,10 @@ private fun SelectedEntityPanel(
         // Данные — свои у каждого типа сущности. Частица и звезда пока на общем describe().
         when (selectedEntity) {
             is Atom -> AtomInfo(selectedEntity)
-            is Molecule -> MoleculeInfo(selectedEntity, atoms)
+            is Molecule -> {
+                val known = selectedEntity.known
+                if (known != null) KnownMoleculeInfo(known) else MoleculeInfo(selectedEntity, atoms)
+            }
             else -> {
                 Text("Info", style = MaterialTheme.typography.labelLarge, color = Color.Black)
                 Spacer(Modifier.height(8.dp))
@@ -687,7 +690,50 @@ private fun AtomInfo(atom: Atom) {
     }
 }
 
-// Карточка МОЛЕКУЛЫ: имя, порог ионизации, типы связей с их энергией. Состав частицами тут не нужен —
+// Карточка ИЗВЕСТНОЙ молекулы: имя, рисунок, структурная формула и описание — то же, что на карте молекул
+// (см. ElementDetailsCard). Описание в реестре есть пока не у всех: без него карточка просто короче.
+@Composable
+private fun KnownMoleculeInfo(known: KnownMoleculeDetails) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text(known.id.title),
+            fontFamily = menuFontFamily(), fontWeight = FontWeight.Light, fontSize = 22.sp,
+            color = Color.Black, textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(12.dp))
+        Box(Modifier.shrinkToWidth()) { NodeImage(PaletteItem.KnownMolecule(known.id), scale = 0.8f) }
+        // Без раскладки NodeImage уже показал формулу вместо рисунка — второй раз она не нужна.
+        if (known.offsets.isNotEmpty() && known.structuralFormula.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            // Шрифт меню тут не годится: в нём нет ≡.
+            Text(known.structuralFormula, fontSize = 14.sp, color = Color(0xFF555555), textAlign = TextAlign.Center)
+        }
+        val description = text(known.id.description)
+        if (description.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            Text(
+                description,
+                fontFamily = menuFontFamily(), fontWeight = FontWeight.Light, fontSize = 14.sp,
+                lineHeight = 20.sp, color = Color(0xFF8A8A8A), textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+// Рисунок молекулы имеет свой размер и у длинных цепочек шире карточки: такие уменьшаем целиком, остальные не трогаем.
+private fun Modifier.shrinkToWidth(): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(Constraints())
+    val scale = if (placeable.width > constraints.maxWidth) constraints.maxWidth.toFloat() / placeable.width else 1f
+    layout((placeable.width * scale).toInt(), (placeable.height * scale).toInt()) {
+        placeable.placeWithLayer(0, 0) {
+            scaleX = scale
+            scaleY = scale
+            transformOrigin = TransformOrigin(0f, 0f)
+        }
+    }
+}
+
+// Карточка БЕЗЫМЯННОЙ молекулы (в реестре её нет): имя, порог ионизации, типы связей с их энергией. Состав частицами тут не нужен —
 // про молекулу интереснее, чем она держится и что в ней порвётся первым.
 @Composable
 private fun MoleculeInfo(molecule: Molecule, selectedAtoms: List<Int>) {

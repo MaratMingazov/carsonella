@@ -239,7 +239,7 @@ private fun ElementCard(node: MapNode, onClick: () -> Unit) {
 // Атом рисуем кружком, молекулу — эталонной раскладкой из реестра. Раскладка есть не у всех записей:
 // без неё показываем структурную формулу текстом (шрифт меню тут не годится — в нём нет ≡).
 @Composable
-private fun NodeImage(item: PaletteItem, scale: Float) {
+internal fun NodeImage(item: PaletteItem, scale: Float) {
     when (item) {
         is PaletteItem.Atom -> PaletteAtom(item.element, electrons = item.electrons)
         is PaletteItem.KnownMolecule -> {
